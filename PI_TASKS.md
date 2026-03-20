@@ -57,6 +57,7 @@ Draft application narrative describing Pi-Core's transformation from chatbot →
 
 | Frequency | Task | Instructions |
 |-----------|------|-------------|
+| Daily 7:00 AM ET | Morning Briefing | `morning_briefing.py` runs via cron — posts CT3D Morning Briefing embed to #ct3d-dashboard |
 | On startup | Read `PI_TASKS.md` | Check for new tasks from Handler. Acknowledge any open high-priority items. |
 | On startup | Update `heartbeat.md` | Log current status, gateway state, active model, uptime |
 | On request | `health check` / `QHEALTH` | Run full health check and update `heartbeat.md` |
