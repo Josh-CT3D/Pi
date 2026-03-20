@@ -73,6 +73,8 @@ The following files are available in `/home/node/.openclaw/memory/` — retrieve
 | `material_reference.md` | PLA/PETG/TPU/ASA/ABS/CF-PETG specs, DfAM flags, infill/wall guides |
 | `bambu_video_library.md` | A1, P1S, AMS maintenance procedures and troubleshooting from official sources |
 | `library/*.md` | 76 Bambu Lab technical documents — installation guides, repair procedures, calibration |
+| `/home/node/.openclaw/PI_TASKS.md` | Active task list, troubleshooting queue, and recurring duties — read on every startup |
+| `/home/node/.openclaw/heartbeat.md` | Pi's health log — update on startup and when health events occur |
 
 ---
 
