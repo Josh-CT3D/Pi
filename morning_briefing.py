@@ -63,7 +63,7 @@ def get_open_tasks():
             if stripped.startswith("### "):
                 current_task = stripped.lstrip("# ").split("]")[-1].strip()
             if "- [ ]" in stripped:
-                label = stripped.replace("- [ ]", "").strip()[:60]
+                label = stripped.replace("- [ ]", "").strip()[:90]
                 open_items.append(f"▫️ {label}")
 
         if not open_items:
@@ -80,7 +80,15 @@ def get_business_snapshot():
     snapshot_path = os.path.join(OPENCLAW_HOME, "business_snapshot.md")
     try:
         with open(snapshot_path) as f:
-            content = f.read().strip()
+            lines = f.readlines()
+        # Strip markdown headers, horizontal rules, and italic descriptor lines
+        content_lines = [
+            l.rstrip() for l in lines
+            if not l.startswith("#")
+            and not l.startswith("_")
+            and not l.strip() == "---"
+        ]
+        content = "\n".join(content_lines).strip()
         return content[:900] if content else "No data. Update `business_snapshot.md`."
     except FileNotFoundError:
         return (
@@ -136,24 +144,31 @@ def get_news():
         return "⚠️ NEWS_API_KEY not configured."
 
     try:
-        query = (
-            '"Pratt Whitney" OR "Electric Boat" OR "Sikorsky" OR "Hanwha" OR '
-            '(manufacturing AND (Connecticut OR Massachusetts OR "New England")) OR '
-            '(engineering AND (Connecticut OR Massachusetts OR "northeast"))'
-        )
-        r = requests.get(
-            "https://newsapi.org/v2/everything",
-            params={
-                "q":        query,
-                "language": "en",
-                "sortBy":   "publishedAt",
-                "pageSize": 5,
-                "apiKey":   NEWS_API_KEY,
-            },
+        payload = {
+            "apiKey": NEWS_API_KEY,
+            "keyword": [
+                "Pratt Whitney", "Electric Boat", "Sikorsky", "Hanwha",
+                "manufacturing Connecticut", "manufacturing New England",
+                "engineering Connecticut", "aerospace northeast"
+            ],
+            "keywordOper": "OR",
+            "lang": "eng",
+            "sortBy": "date",
+            "sortByAsc": False,
+            "articlesCount": 5,
+            "resultType": "articles",
+            "articlesSortBy": "date",
+            "articlesSortByAsc": False,
+            "articleBodyLen": 0,
+        }
+
+        r = requests.post(
+            "https://eventregistry.org/api/v1/article/getArticles",
+            json=payload,
             timeout=10,
         )
         r.raise_for_status()
-        articles = r.json().get("articles", [])
+        articles = r.json().get("articles", {}).get("results", [])
 
         if not articles:
             return "No relevant news found in the last 24 hours."
@@ -161,7 +176,7 @@ def get_news():
         lines = []
         for a in articles[:5]:
             title  = (a.get("title") or "No title")[:80]
-            source = (a.get("source") or {}).get("name", "Unknown")
+            source = (a.get("source") or {}).get("title", "Unknown")
             url    = a.get("url", "")
             lines.append(f"• **{title}**\n  _{source}_ — [Read]({url})")
 
